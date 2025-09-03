@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DGIA - Gestão de Contratos</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- ========================================
+             CABEÇALHO PRINCIPAL
+             ======================================== -->
+        <header>
+            <h1>DG - Gestão de Contratos</h1>
+            <div id="user-info" class="hidden">
+                <span id="user-name"></span>
+                <span id="user-role"></span>
+                <button onclick="logout()">Sair</button>
+            </div>
+        </header>
+
+        <!-- Tela de Login/Cadastro -->
+        <div id="auth-screen" class="screen">
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="showTab('login')">Login</button>
+                <button class="tab-btn" onclick="showTab('register')">Cadastro</button>
+            </div>
+
+            <!-- Login -->
+            <div id="login-tab" class="tab-content">
+                <div class="form-group">
+                    <label>Tipo de Usuário:</label>
+                    <select id="login-type">
+                        <option value="employee">Funcionário</option>
+                        <option value="client">Cliente</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                                        <div class="form-group">
+                            <label>Senha:</label>
+                            <div class="password-input">
+                                <input type="password" id="login-password" required>
+                                <button type="button" class="password-toggle-native" onclick="togglePasswordVisibility('login-password')" title="Mostrar senha">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.73-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3-3-1.34-3-3-3z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                <button onclick="login()">Entrar</button>
+            </div>
+
+            <!-- Cadastro -->
+            <div id="register-tab" class="tab-content hidden">
+                <div class="form-group">
+                    <label>Nome:</label>
+                    <input type="text" id="register-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="register-email" required>
+                </div>
+                                        <div class="form-group">
+                            <label>Senha:</label>
+                            <div class="password-input">
+                                <input type="password" id="register-password" required>
+                                <button type="button" class="password-toggle-native" onclick="togglePasswordVisibility('register-password')" title="Mostrar senha">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.73-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                <button onclick="register()">Cadastrar</button>
+            </div>
+        </div>
+
+        <!-- Dashboard do Funcionário -->
+        <div id="employee-dashboard" class="screen hidden">
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" onclick="showEmployeeTab('dashboard')">Dashboard</button>
+                <button class="tab-btn" onclick="showEmployeeTab('clients')">Clientes</button>
+                <button class="tab-btn" onclick="showEmployeeTab('contracts')">Contratos</button>
+                <button class="tab-btn" onclick="showEmployeeTab('reports')">Relatórios</button>
+            </div>
+
+            <!-- Dashboard Principal -->
+            <div id="dashboard-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Dashboard</h2>
+                    <div class="header-actions">
+                        <div class="search-container">
+                            <input type="text" id="dashboard-search" placeholder="Buscar contratos ou clientes..." onkeyup="searchDashboard(this.value)">
+                            <button class="search-btn" onclick="searchDashboard(document.getElementById('dashboard-search').value)">
+                                <span>🔍</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Estatísticas -->
+                <div class="stats-section">
+                    <h3>Estatísticas Gerais</h3>
+                    <div id="dashboard-stats" class="stats-grid">
+                        <!-- Estatísticas serão carregadas aqui -->
+                    </div>
+                </div>
+                
+                <!-- Contratos Expirando -->
+                <div class="contracts-section">
+                    <h3>Contratos Expirando</h3>
+                    <div id="active-contracts-list" class="contracts-grid">
+                        <!-- Contratos expirando serão carregados aqui -->
+                    </div>
+                </div>
+                
+
+            </div>
+
+            <!-- Gestão de Clientes -->
+            <div id="clients-tab" class="tab-content hidden">
+                <div class="section-header">
+                    <h2>Gestão de Clientes</h2>
+                    <div class="header-actions">
+                        <div class="search-container">
+                            <input type="text" id="clients-search" placeholder="Buscar clientes por nome..." onkeyup="searchClients(this.value)">
+                            <button class="search-btn" onclick="searchClients(document.getElementById('clients-search').value)">
+                                <span>🔍</span>
+                            </button>
+                        </div>
+                        <button onclick="showClientForm()">Novo Cliente</button>
+                    </div>
+                </div>
+                
+                <div id="client-form" class="form-modal hidden">
+                    <div class="modal-content">
+                        <h3 id="client-form-title">Novo Cliente</h3>
+                        <input type="hidden" id="client-id" value="">
+                        <div class="form-group">
+                            <label>Nome:</label>
+                            <input type="text" id="client-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input type="email" id="client-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Senha:</label>
+                            <div class="password-input">
+                                <input type="password" id="client-password" required>
+                                <button type="button" class="password-toggle-native" onclick="togglePasswordVisibility('client-password')" title="Mostrar senha">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.73-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3-3-1.34-3-3-3z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button onclick="saveClient()" id="client-save-btn">Criar</button>
+                            <button onclick="hideClientForm()">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="clients-list" class="list-container">
+                    <!-- Lista de clientes será carregada aqui -->
+                </div>
+            </div>
+
+            <!-- Gestão de Contratos -->
+            <div id="contracts-tab" class="tab-content hidden">
+                <div class="section-header">
+                    <h2>Gestão de Contratos</h2>
+                    <div class="header-actions">
+                        <div class="search-container">
+                            <input type="text" id="contracts-search" placeholder="Buscar contratos por nome..." onkeyup="searchContracts(this.value)">
+                            <button class="search-btn" onclick="searchContracts(document.getElementById('contracts-search').value)">
+                                <span>🔍</span>
+                            </button>
+                        </div>
+                        <button onclick="showContractForm()">Novo Contrato</button>
+                    </div>
+                </div>
+
+                <div id="contract-form" class="form-modal hidden">
+                    <div class="modal-content">
+                        <h3 id="contract-form-title">Novo Contrato</h3>
+                        <input type="hidden" id="contract-id" value="">
+                        <div class="form-group">
+                            <label>Nome:</label>
+                            <input type="text" id="contract-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Descrição:</label>
+                            <textarea id="contract-description"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Cliente:</label>
+                            <select id="contract-client" required>
+                                <!-- Opções serão carregadas dinamicamente -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Valor (R$):</label>
+                            <input type="number" id="contract-value" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Data de Expiração:</label>
+                            <input type="date" id="contract-expiration-date">
+                            <small>Opcional - Data em que o contrato expira</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Status Automático:</label>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="contract-auto-status" checked>
+                                <label for="contract-auto-status">Atualizar status automaticamente baseado na data de expiração</label>
+                            </div>
+                            <small>Se marcado, o status será atualizado automaticamente: Ativo (>15 dias), Expirando (≤15 dias), Expirado (após vencimento)</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Status:</label>
+                            <select id="contract-status">
+                                <option value="DRAFT">Rascunho</option>
+                                <option value="ACTIVE">Ativo</option>
+                                <option value="EXPIRING">Expirando</option>
+                                <option value="EXPIRED">Expirado</option>
+                            </select>
+                            <small id="status-help-text">Selecione o status do contrato</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Arquivo do Contrato (PDF ou Imagem):</label>
+                            <input type="file" id="contract-file" accept=".pdf,.jpg,.jpeg,.png,.gif" onchange="handleFileSelect(this)">
+                            <small>Formatos aceitos: PDF, JPG, JPEG, PNG, GIF (máx. 10MB)</small>
+                            <div id="file-preview" class="file-preview hidden"></div>
+                        </div>
+                        <div class="form-actions">
+                            <button onclick="saveContract()" id="contract-save-btn">Criar</button>
+                            <button onclick="hideContractForm()">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="contracts-list" class="list-container">
+                    <!-- Lista de contratos será carregada aqui -->
+                </div>
+            </div>
+            
+            <!-- Relatórios e Atividades -->
+            <div id="reports-tab" class="tab-content hidden">
+                <div class="section-header">
+                    <h2>Relatórios e Atividades</h2>
+                </div>
+                
+                <!-- Estatísticas Gerais -->
+                <div class="stats-section">
+                    <h3>Estatísticas Gerais</h3>
+                    <div id="statistics" class="stats-grid">
+                        <!-- Estatísticas serão carregadas aqui -->
+                    </div>
+                </div>
+                
+                <!-- Filtros de Atividades -->
+                <div class="filters-section">
+                    <h3>Filtros de Atividades</h3>
+                    <div class="filters-grid">
+                        <select id="activity-action-filter">
+                            <option value="">Todas as ações</option>
+                            <option value="CREATE">Criação</option>
+                            <option value="UPDATE">Atualização</option>
+                            <option value="DELETE">Exclusão</option>
+                            <option value="LOGIN">Login</option>
+                        </select>
+                        <select id="activity-entity-filter">
+                            <option value="">Todas as entidades</option>
+                            <option value="EMPLOYEE">Funcionários</option>
+                            <option value="CLIENT">Clientes</option>
+                            <option value="CONTRACT">Contratos</option>
+                        </select>
+                        <select id="activity-user-filter">
+                            <option value="">Todos os usuários</option>
+                            <option value="EMPLOYEE">Funcionários</option>
+                            <option value="CLIENT">Clientes</option>
+                        </select>
+                        <button onclick="loadActivities()" class="btn-primary">Filtrar</button>
+                    </div>
+                </div>
+                
+                <!-- Lista de Atividades -->
+                <div class="activities-section">
+                    <h3>Histórico de Atividades</h3>
+                    <div id="activities-list" class="activities-container">
+                        <!-- Atividades serão carregadas aqui -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard do Cliente -->
+        <div id="client-dashboard" class="screen hidden">
+            <h2>Meus Contratos</h2>
+            <div id="client-contracts" class="list-container">
+                <!-- Contratos do cliente serão carregados aqui -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
